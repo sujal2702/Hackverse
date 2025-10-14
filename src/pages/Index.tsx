@@ -8,6 +8,7 @@ import StatsCard from "@/components/StatsCard";
 import ReminderSettings from "@/components/ReminderSettings";
 import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import { toast } from "@/hooks/use-toast";
+import { useHealthReminders } from "@/hooks/useHealthReminders";
 
 const Index = () => {
   const [isMonitoring, setIsMonitoring] = useState(false);
@@ -17,6 +18,14 @@ const Index = () => {
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [nightModeEnabled, setNightModeEnabled] = useState(false);
+
+  // Health reminders hook
+  useHealthReminders({
+    isMonitoring,
+    notificationsEnabled,
+    soundEnabled,
+    blinkRate,
+  });
 
   // Request notification permission
   useEffect(() => {
