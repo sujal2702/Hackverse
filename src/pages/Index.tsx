@@ -6,6 +6,7 @@ import BlinkCounter from "@/components/BlinkCounter";
 import SessionTimer from "@/components/SessionTimer";
 import StatsCard from "@/components/StatsCard";
 import ReminderSettings from "@/components/ReminderSettings";
+import AnalyticsDashboard from "@/components/AnalyticsDashboard";
 import { toast } from "@/hooks/use-toast";
 
 const Index = () => {
@@ -178,6 +179,11 @@ const Index = () => {
               onToggleSound={() => setSoundEnabled(!soundEnabled)}
               onToggleNightMode={() => setNightModeEnabled(!nightModeEnabled)}
             />
+          </section>
+
+          {/* Analytics Dashboard */}
+          <section className="animate-slide-up" style={{ animationDelay: "0.3s" }}>
+            <AnalyticsDashboard />
           </section>
         </div>
       </main>
