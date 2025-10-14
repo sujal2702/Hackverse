@@ -7,8 +7,12 @@ import SessionTimer from "@/components/SessionTimer";
 import StatsCard from "@/components/StatsCard";
 import ReminderSettings from "@/components/ReminderSettings";
 import AnalyticsDashboard from "@/components/AnalyticsDashboard";
+import SessionReport from "@/components/SessionReport";
+import GamificationDashboard from "@/components/GamificationDashboard";
+import FatigueDetector from "@/components/FatigueDetector";
 import { toast } from "@/hooks/use-toast";
 import { useHealthReminders } from "@/hooks/useHealthReminders";
+import { useSessionTracking } from "@/hooks/useSessionTracking";
 
 const Index = () => {
   const [isMonitoring, setIsMonitoring] = useState(false);
@@ -18,6 +22,19 @@ const Index = () => {
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [nightModeEnabled, setNightModeEnabled] = useState(false);
+
+  // Session tracking hook
+  const {
+    currentSession,
+    sessionHistory,
+    achievements,
+    streak,
+    totalSessions,
+    recordBlink,
+    recordFatigue,
+    recordGazeAway,
+    updateEyeStrain,
+  } = useSessionTracking(isMonitoring, blinkRate);
 
   // Health reminders hook
   useHealthReminders({
@@ -47,21 +64,32 @@ const Index = () => {
       const randomBlink = Math.random() > 0.7;
       if (randomBlink) {
         setBlinkCount((prev) => prev + 1);
+        recordBlink();
       }
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [isMonitoring]);
+  }, [isMonitoring, recordBlink]);
 
-  // Calculate blink rate
+  // Calculate blink rate and eye strain
   useEffect(() => {
     const rateInterval = setInterval(() => {
       // Simulate rate calculation (in real app, calculate from last minute)
-      setBlinkRate(Math.floor(Math.random() * 10) + 13); // 13-22 range
+      const newRate = Math.floor(Math.random() * 10) + 13; // 13-22 range
+      setBlinkRate(newRate);
+      
+      // Simulate eye strain based on session duration and blink rate
+      if (currentSession) {
+        const strainLevel = Math.min(
+          10,
+          Math.floor((currentSession.duration / 600) + (newRate < 15 ? 2 : 0))
+        );
+        updateEyeStrain(strainLevel);
+      }
     }, 10000);
 
     return () => clearInterval(rateInterval);
-  }, []);
+  }, [currentSession, updateEyeStrain]);
 
   const handleStartMonitoring = () => {
     setShowHero(false);
@@ -194,8 +222,29 @@ const Index = () => {
           <section className="animate-slide-up" style={{ animationDelay: "0.3s" }}>
             <AnalyticsDashboard />
           </section>
+
+          {/* Session Report & Gamification */}
+          <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-slide-up" style={{ animationDelay: "0.4s" }}>
+            <SessionReport 
+              currentSession={currentSession} 
+              sessionHistory={sessionHistory}
+            />
+            <GamificationDashboard
+              achievements={achievements}
+              streak={streak}
+              totalSessions={totalSessions}
+              focusScore={currentSession?.focusScore || 0}
+            />
+          </section>
         </div>
       </main>
+
+      {/* Fatigue Detector (Background Logic) */}
+      <FatigueDetector
+        blinkRate={blinkRate}
+        isMonitoring={isMonitoring}
+        onFatigueDetected={recordFatigue}
+      />
 
       {/* Footer */}
       <footer className="mt-20 border-t border-border/50 bg-card/30 backdrop-blur-sm">
