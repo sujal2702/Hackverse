@@ -12,6 +12,7 @@ const SessionTimer = ({ isActive, onReset }: SessionTimerProps) => {
   const [seconds, setSeconds] = useState(0);
   const [showReminder, setShowReminder] = useState(false);
 
+  // Optimized useEffect hook for timer interval
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
 
@@ -28,14 +29,24 @@ const SessionTimer = ({ isActive, onReset }: SessionTimerProps) => {
           return newSeconds;
         });
       }, 1000);
-    } else if (!isActive && seconds !== 0) {
-      if (interval) clearInterval(interval);
     }
-
+    
+    // Cleanup function
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isActive, seconds]);
+  }, [isActive]); 
+  
+  // FIX: Local handler to correctly reset the state and call parent logic
+  const handleLocalReset = () => {
+    // 1. Reset the internal state to 0 (fixes the rendering issue)
+    setSeconds(0);
+    setShowReminder(false);
+    
+    // 2. Call the parent's prop function
+    onReset();
+  };
+
 
   const formatTime = (totalSeconds: number) => {
     const hours = Math.floor(totalSeconds / 3600);
@@ -65,7 +76,7 @@ const SessionTimer = ({ isActive, onReset }: SessionTimerProps) => {
           <Button
             variant="ghost"
             size="sm"
-            onClick={onReset}
+            onClick={handleLocalReset} // SYNTAX FIX APPLIED HERE
             className="text-xs hover:bg-secondary/10"
           >
             Reset
